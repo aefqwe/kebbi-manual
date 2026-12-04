@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>凱比教育手冊 · 視覺化管理與權限匯出器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #f97316;
+      --primary-hover: #ea580c;
+      --primary-light: #fff7ed;
+      --primary-border: #fed7aa;
+      --primary-glow: rgba(249, 115, 22, 0.22);
+
+      --secondary: #1c2430;
+      --secondary-light: #334155;
+
+      --bg-page: #f8f6f2;
+      --bg-surface: rgba(255, 255, 255, 0.84);
+      --bg-surface-solid: #ffffff;
+      --bg-subtle: rgba(241, 240, 236, 0.72);
+
+      --border-color: rgba(28, 36, 48, 0.09);
+      --border-strong: rgba(28, 36, 48, 0.16);
+      --border-focus: #f97316;
+
+      --text-main: #1c2430;
+      --text-body: #334155;
+      --text-muted: #64748b;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+
+      --shadow-xs: 0 1px 2px rgba(28, 36, 48, 0.04);
+      --shadow-sm: 0 2px 6px rgba(28, 36, 48, 0.05), 0 1px 2px rgba(28, 36, 48, 0.03);
+      --shadow-md: 0 8px 20px -4px rgba(28, 36, 48, 0.08), 0 2px 6px -2px rgba(28, 36, 48, 0.04);
+      --shadow-lg: 0 18px 36px -8px rgba(28, 36, 48, 0.14), 0 4px 12px -4px rgba(28, 36, 48, 0.06);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(254, 215, 170, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 88% 90%, rgba(186, 230, 253, 0.24) 0%, transparent 44%),
+        linear-gradient(160deg, #fbfaf7 0%, #f4f2ed 100%);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Refined Scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.25);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.45);
+    }
+
+    /* Top Action Bar */
+    .editor-navbar {
+      min-height: 64px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), var(--shadow-xs);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 22px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .editor-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--secondary);
+      letter-spacing: -0.02em;
+    }
+
+    .editor-badge {
+      font-size: 0.72rem;
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .navbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.835rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--secondary-light);
+      text-decoration: none;
+      box-shadow: var(--shadow-xs);
+      transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: #ffffff;
+      color: var(--secondary);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #fb923c 0%, #f97316 55%, #ea580c 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.38);
+    }
+
+    .btn-export {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.26);
+    }
+
+    .btn-export:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.36);
+    }
+
+    /* Main Split Layout — strict viewport height lock */
+    .editor-workspace,
+    .editor-layout {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      height: calc(100vh - 64px);
+      overflow: hidden;
+    }
+
+    /* Left Sidebar: 3-Level Hierarchy & Permission Tree */
+    .tree-sidebar {
+      width: 420px;
+      border-right: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .tree-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(250, 248, 245, 0.85);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .tree-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tree-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--secondary);
+      letter-spacing: -0.01em;
+    }
+
+    .tree-counter {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-color);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tree-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    /* Independent vertical scroll container */
+    .tree-container {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      padding: 14px 12px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Critical: flex-shrink: 0 ensures cards never collapse/clip instead of scrolling */
+    .tree-chapter-card {
+      flex-shrink: 0;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+    }
+
+    .tree-chapter-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tree-chapter-card.collapsed > .section-list {
+      display: none;
+    }
+
+    .chapter-row {
+      display: flex;
+      align-items: center;
+      padding: 9px 8px;
+      background: rgba(248, 246, 242, 0.85);
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      gap: 5px;
+      user-select: none;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .tree-chapter-card.collapsed > .chapter-row {
+      border-bottom-color: transparent;
+      border-radius: var(--radius-md);
+    }
+
+    /* Expand/Collapse Toggle Button */
+    .tree-toggle-btn {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.2s var(--ease-out);
+      padding: 0;
+      font-size: 0.72rem;
+      line-height: 1;
+    }
+
+    .tree-toggle-btn:hover {
+      background: rgba(28, 36, 48, 0.08);
+      color: var(--secondary);
+    }
+
+    .tree-toggle-btn .toggle-chev {
+      display: inline-block;
+      transition: transform 0.2s var(--ease-out);
+    }
+
+    .tree-chapter-card.collapsed > .chapter-row .tree-toggle-btn .toggle-chev,
+    .section-item-wrap.collapsed > .section-row .tree-toggle-btn .toggle-chev {
+      transform: rotate(-90deg);
+    }
+
+    .tree-toggle-spacer {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(148, 163, 184, 0.5);
+      font-size: 0.6rem;
+      pointer-events: none;
+    }
+
+    .chapter-checkbox,
+    .section-checkbox,
+    .sub-checkbox {
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .chapter-name-input,
+    .section-name-input,
+    .sub-name-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 3px 6px;
+      border-radius: 6px;
+      outline: none;
+      font-family: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chapter-name-input {
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+
+    .section-name-input {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-body);
+    }
+
+    .sub-name-input {
+      font-size: 0.79rem;
+      font-weight: 500;
+      color: #475569;
+    }
+
+    .chapter-name-input:focus,
+    .section-name-input:focus,
+    .sub-name-input:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+      opacity: 0.78;
+      transition: opacity 0.15s ease;
+    }
+
+    .chapter-row:hover .item-actions,
+    .section-row:hover .item-actions,
+    .sub-row:hover .item-actions {
+      opacity: 1;
+    }
+
+    .btn-icon {
+      padding: 4px 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      line-height: 1.2;
+      font-family: inherit;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-icon:hover {
+      background: rgba(28, 36, 48, 0.07);
+      color: var(--secondary);
+    }
+
+    .btn-icon:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .section-list {
+      list-style: none;
+      padding: 6px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .section-item-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section-item-wrap.collapsed > .sub-list {
+      display: none;
+    }
+
+    .section-row {
+      display: flex;
+      align-items: center;
+      padding: 5px 6px;
+      border-radius: var(--radius-sm);
+      gap: 5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .section-row:hover {
+      background: rgba(241, 240, 236, 0.85);
+    }
+
+    .section-row.active {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+    }
+
+    .section-row.active .section-name-input {
+      color: var(--primary-hover);
+      font-weight: 700;
+    }
+
+    .sub-list {
+      list-style: none;
+      margin: 3px 0 5px 24px;
+      padding-left: 8px;
+      border-left: 2px solid rgba(28, 36, 48, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sub-row {
+      display: flex;
+      align-items: center;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      gap: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sub-row:hover {
+      background: rgba(248, 246, 242, 0.9);
+    }
+
+    .sub-row.active {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+    }
+
+    .sub-row.active .sub-name-input {
+      color: var(--primary-hover);
+      font-weight: 700;
+    }
+
+    /* Right Editor Panel */
+    .content-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.62);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .editor-section-header {
+      padding: 16px 28px 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .editor-title-col {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .editor-breadcrumb {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .level-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .level-pill.lv3 {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+    }
+
+    .active-section-title-input {
+      width: 100%;
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--secondary);
+      letter-spacing: -0.02em;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      outline: none;
+      font-family: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .active-section-title-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    .save-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .dirty-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #c2410c;
+      background: #ffedd5;
+      border: 1px solid #fdba74;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .dirty-badge.visible {
+      display: inline-flex;
+    }
+
+    /* WYSIWYG Toolbar */
+    .editor-toolbar {
+      padding: 9px 24px;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(250, 248, 245, 0.9);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding-right: 9px;
+      margin-right: 6px;
+      border-right: 1px solid var(--border-color);
+    }
+
+    .tool-btn {
+      padding: 6px 10px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--secondary-light);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: rgba(28, 36, 48, 0.07);
+      color: var(--secondary);
+    }
+
+    /* Rich Text Area */
+    .editor-scroll-area {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 30px 44px 72px;
+      position: relative;
+    }
+
+    #rich-editor {
+      min-height: 480px;
+      outline: none;
+      font-size: 1.03rem;
+      line-height: 1.8;
+      color: var(--text-body);
+      max-width: 900px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 32px 38px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    #rich-editor:focus {
+      border-color: rgba(249, 115, 22, 0.35);
+      box-shadow: var(--shadow-md), 0 0 0 3px rgba(249, 115, 22, 0.08);
+    }
+
+    #rich-editor:empty:before {
+      content: '點擊此處開始撰寫內文，或直接按 Ctrl+V 貼上截圖與表格...';
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    #rich-editor h1 { font-size: 1.75rem; font-weight: 800; margin: 24px 0 12px; color: var(--secondary); letter-spacing: -0.02em; }
+    #rich-editor h2 { font-size: 1.4rem; font-weight: 700; margin: 22px 0 10px; color: var(--secondary); border-bottom: 2px solid #f1f5f9; padding-bottom: 6px; }
+    #rich-editor h3 { font-size: 1.15rem; font-weight: 700; margin: 18px 0 8px; color: var(--secondary-light); }
+    #rich-editor p { margin-bottom: 14px; text-align: justify; }
+    #rich-editor ul, #rich-editor ol { margin: 14px 0 18px 24px; }
+    #rich-editor li { margin-bottom: 6px; }
+    #rich-editor img { max-width: 100%; border-radius: 10px; box-shadow: var(--shadow-md); margin: 16px 0; }
+    #rich-editor table { width: 100%; border-collapse: collapse; margin: 18px 0; }
+    #rich-editor th { background: #f8f6f2; border: 1px solid #cbd5e1; padding: 10px 14px; font-weight: 700; }
+    #rich-editor td { border: 1px solid #e2e8f0; padding: 10px 14px; }
+
+    /* ==========================================================================
+       Multi-Variant Callout Component (7 Themes + Flex Icon/Title Alignment)
+       ========================================================================== */
+    .callout-box {
+      --co-bg: #f0f9ff;
+      --co-border: #0284c7;
+      --co-title: #0369a1;
+      --co-text: #0c4a6e;
+      --co-icon-bg: rgba(2, 132, 199, 0.12);
+
+      margin: 20px 0;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-left: 4px solid var(--co-border);
+      background: var(--co-bg);
+      color: var(--co-text);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      transition: box-shadow 0.2s var(--ease-out), border-color 0.2s ease;
+    }
+
+    #rich-editor .callout-box:hover {
+      box-shadow: 0 4px 14px -4px rgba(28, 36, 48, 0.12);
+    }
+
+    #rich-editor .callout-box.callout-selected {
+      box-shadow: 0 0 0 2px var(--co-border), 0 8px 20px -6px rgba(28, 36, 48, 0.14);
+    }
+
+    .callout-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      line-height: 1.4;
+      color: var(--co-title);
+    }
+
+    .callout-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--co-icon-bg);
+      color: var(--co-border);
+      flex-shrink: 0;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    #rich-editor .callout-icon {
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    #rich-editor .callout-icon:hover {
+      transform: scale(1.08);
+      filter: brightness(0.95);
+    }
+
+    .callout-icon svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .callout-title-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .callout-content {
+      font-size: 0.94rem;
+      line-height: 1.72;
+      color: var(--co-text);
+      padding-left: 34px;
+    }
+
+    /* 7 Refined Themes + Legacy Class Support */
+    .callout-box.info-box,
+    .callout-box[data-callout-theme="sky"] {
+      --co-bg: #f0f9ff;
+      --co-border: #0284c7;
+      --co-title: #0369a1;
+      --co-text: #0c4a6e;
+      --co-icon-bg: rgba(2, 132, 199, 0.13);
+    }
+
+    .callout-box.warning-box,
+    .callout-box[data-callout-theme="amber"] {
+      --co-bg: #fffbeb;
+      --co-border: #d97706;
+      --co-title: #b45309;
+      --co-text: #78350f;
+      --co-icon-bg: rgba(217, 119, 6, 0.14);
+    }
+
+    .callout-box.tip-box,
+    .callout-box[data-callout-theme="mint"] {
+      --co-bg: #ecfdf5;
+      --co-border: #059669;
+      --co-title: #047857;
+      --co-text: #064e3b;
+      --co-icon-bg: rgba(5, 150, 105, 0.13);
+    }
+
+    .callout-box[data-callout-theme="coral"] {
+      --co-bg: #fff1f2;
+      --co-border: #e11d48;
+      --co-title: #be123c;
+      --co-text: #881337;
+      --co-icon-bg: rgba(225, 29, 72, 0.13);
+    }
+
+    .callout-box[data-callout-theme="lavender"] {
+      --co-bg: #f5f3ff;
+      --co-border: #7c3aed;
+      --co-title: #6d28d9;
+      --co-text: #4c1d95;
+      --co-icon-bg: rgba(124, 58, 237, 0.13);
+    }
+
+    .callout-box[data-callout-theme="stone"] {
+      --co-bg: #f5f5f4;
+      --co-border: #78716c;
+      --co-title: #44403c;
+      --co-text: #292524;
+      --co-icon-bg: rgba(120, 113, 108, 0.14);
+    }
+
+    .callout-box[data-callout-theme="peach"] {
+      --co-bg: #fff4ed;
+      --co-border: #f06543;
+      --co-title: #c2410c;
+      --co-text: #7c2d12;
+      --co-icon-bg: rgba(240, 101, 67, 0.14);
+    }
+
+    /* Callout Toolbar Dropdown & Floating Style Editor */
+    .callout-picker-anchor {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .callout-popover {
+      display: none;
+      position: fixed;
+      z-index: 150;
+      width: 316px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 14px;
+      flex-direction: column;
+      gap: 12px;
+      animation: popoverIn 0.18s var(--ease-out);
+    }
+
+    .callout-popover.open {
+      display: flex;
+    }
+
+    @keyframes popoverIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .co-pop-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .co-pop-section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .co-theme-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .co-theme-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .co-theme-swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .co-theme-swatch.active {
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--secondary);
+    }
+
+    .co-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+
+    .co-icon-btn {
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: var(--secondary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .co-icon-btn svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+    }
+
+    .co-icon-btn:hover {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      border-color: var(--primary-border);
+    }
+
+    .co-icon-btn.active {
+      background: var(--secondary);
+      color: #ffffff;
+      border-color: var(--secondary);
+    }
+
+    .co-pop-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .co-pop-theme-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Footer Info Bar */
+    .editor-footer-bar {
+      min-height: 38px;
+      background: rgba(255, 255, 255, 0.85);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 22px;
+      font-size: 0.775rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(28, 36, 48, 0.94);
+      backdrop-filter: blur(10px);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.25s var(--ease-out), toastOut 0.3s ease 2.4s forwards;
+    }
+
+    .toast.success {
+      background: rgba(6, 95, 70, 0.96);
+      border-left: 4px solid #34d399;
+    }
+
+    .toast.warn {
+      background: rgba(146, 64, 14, 0.96);
+      border-left: 4px solid #fbbf24;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(8px); }
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 540px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .modal-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border-color);
+      background: #f8f6f2;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      outline: none;
+      font-family: inherit;
+    }
+    .input-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    #file-import-input, #image-upload-input { display: none; }
+
+    /* Responsive: natural scrolling on tablets & phones */
+    @media (max-width: 960px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+      }
+      .editor-workspace,
+      .editor-layout {
+        height: auto;
+        flex-direction: column;
+        overflow: visible;
+      }
+      .tree-sidebar {
+        width: 100%;
+        height: auto;
+        max-height: 50vh;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .content-panel {
+        overflow: visible;
+      }
+      .editor-scroll-area {
+        overflow: visible;
+        padding: 20px 16px 48px;
+      }
+      #rich-editor {
+        min-height: 320px;
+        padding: 20px 18px;
+      }
+    }
+
+    /* PASSWORD-GATE:START */
+    #password-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 1;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #password-gate.gate-hidden {
+      display: none;
+    }
+
+    #password-gate.gate-fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .gate-form {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 300px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(28, 36, 48, 0.12);
+      border-radius: 999px;
+      padding: 5px 5px 5px 20px;
+      box-shadow: 0 12px 32px -8px rgba(28, 36, 48, 0.1), 0 2px 6px rgba(28, 36, 48, 0.04);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gate-form:focus-within {
+      border-color: rgba(28, 36, 48, 0.32);
+      box-shadow: 0 16px 38px -8px rgba(28, 36, 48, 0.14), 0 0 0 4px rgba(28, 36, 48, 0.05);
+    }
+
+    .gate-form.gate-shake {
+      animation: gateShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+      border-color: rgba(225, 29, 72, 0.45);
+    }
+
+    @keyframes gateShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .gate-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.98rem;
+      letter-spacing: 0.08em;
+      color: #1c2430;
+      padding: 8px 0;
+    }
+
+    .gate-input::placeholder {
+      color: #cbd5e1;
+      letter-spacing: 0.08em;
+    }
+
+    .gate-submit {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      border: none;
+      background: #1c2430;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
+    }
+
+    .gate-submit:hover {
+      background: #0f172a;
+      transform: scale(1.04);
+    }
+
+    .gate-submit:active {
+      transform: scale(0.95);
+    }
+
+    .gate-submit svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+    /* PASSWORD-GATE:END */
+  </style>
+</head>
+<body>
+
+  <!-- PASSWORD-GATE:START -->
+  <div id="password-gate" role="dialog" aria-modal="true" aria-label="密碼驗證">
+    <form class="gate-form" id="gate-form" autocomplete="off">
+      <input type="password" id="gate-input" class="gate-input" placeholder="••••••" autocomplete="off" autofocus>
+      <button type="submit" class="gate-submit" aria-label="送出">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+    </form>
+  </div>
+  <script>
+    (function () {
+      var AUTH_KEY = 'kebbi_auth_v1';
+      var gate = document.getElementById('password-gate');
+      var form = document.getElementById('gate-form');
+      var input = document.getElementById('gate-input');
+      if (!gate || !form || !input) return;
+      try {
+        if (sessionStorage.getItem(AUTH_KEY) === 'ok') {
+          gate.classList.add('gate-hidden');
+          return;
+        }
+      } catch (e) {}
+      setTimeout(function () { input.focus(); }, 60);
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (input.value === 'Admin132c') {
+          try { sessionStorage.setItem(AUTH_KEY, 'ok'); } catch (err) {}
+          gate.classList.add('gate-fade-out');
+          setTimeout(function () { gate.classList.add('gate-hidden'); }, 460);
+        } else {
+          form.classList.remove('gate-shake');
+          void form.offsetWidth;
+          form.classList.add('gate-shake');
+          input.value = '';
+          input.focus();
+        }
+      });
+    })();
+  </script>
+  <!-- PASSWORD-GATE:END -->
+
+  <!-- Top Action Bar -->
+  <header class="editor-navbar">
+    <div class="editor-logo">
+      <span>🤖 凱比教育手冊</span>
+      <span class="editor-badge">視覺化管理與權限匯出器</span>
+    </div>
+    <div class="navbar-actions">
+      <a href="index.html" class="btn" id="btn-back-reader" title="返回閱讀端首頁">
+        <span>← 返回手冊閱讀</span>
+      </a>
+      <input type="file" id="file-import-input" accept=".json,.html">
+      <button class="btn" id="btn-import-file" title="匯入先前備份的 JSON 或匯出的 HTML 檔案">
+        <span>📁 匯入</span>
+      </button>
+      <button class="btn" id="btn-backup-json" title="下載完整編輯狀態 JSON 備份">
+        <span>💾 備份 JSON</span>
+      </button>
+      <button class="btn" id="btn-reset-default" title="清除瀏覽器已儲存的變更，還原為預設原始手冊內容">
+        <span>🔄 還原預設手冊</span>
+      </button>
+      <button class="btn" id="btn-preview-modal" title="預覽目前勾選授權章節的唯讀閱讀器外觀">
+        <span>👁️ 預覽授權版</span>
+      </button>
+      <button class="btn btn-export" id="btn-export-html" title="徹底剔除未勾選章節與後台入口，打包為單一完全離線 HTML 檔案">
+        <span>🚀 匯出廠商專用 HTML</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Split Layout -->
+  <div class="editor-workspace editor-layout">
+
+    <!-- Left Tree Sidebar: 3-Level Hierarchy & Checkbox Permission -->
+    <aside class="tree-sidebar">
+      <div class="tree-header">
+        <div class="tree-title-group">
+          <span class="tree-title">三層目錄與授權</span>
+          <span class="tree-counter" id="selection-counter">(已選 0/0 項)</span>
+        </div>
+        <div class="tree-controls">
+          <button class="btn-icon" id="btn-toggle-expand-all" title="展開 / 收合全部章節與小節">⊟ 全部收合</button>
+          <button class="btn-icon" id="btn-toggle-all-check" title="全選 / 全部取消">☑️ 全選</button>
+          <button class="btn-icon" id="btn-renumber-all" title="依目前順序自動重編所有 X.Y / X.Y.Z 編號">🔢 重整編號</button>
+          <button class="btn-icon" id="btn-add-chapter" title="新增大章節">➕ 章節</button>
+        </div>
+      </div>
+
+      <div class="tree-container" id="tree-container">
+        <!-- 3-Level Chapters -> Sections -> Subsections dynamically rendered here -->
+      </div>
+    </aside>
+
+    <!-- Right Rich Text WYSIWYG Editor -->
+    <main class="content-panel">
+
+      <!-- Section / Sub-section Title Edit -->
+      <div class="editor-section-header">
+        <div class="editor-title-col">
+          <div class="editor-breadcrumb" id="editor-breadcrumb">請在左側選擇要編輯的節或小節</div>
+          <input type="text" class="active-section-title-input" id="active-sec-title" placeholder="請先在左側選擇一個節或小節...">
+        </div>
+        <div class="save-controls">
+          <span class="dirty-badge" id="dirty-badge">● 尚未儲存</span>
+          <button class="btn btn-primary" id="btn-save-current" title="儲存目前段落與全部目錄變更並同步至前台閱讀頁 (Ctrl+S)">✓ 儲存全部變更</button>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="editor-toolbar">
+        <div class="tool-group">
+          <button class="tool-btn" data-cmd="formatBlock" data-val="h1" title="大標題 H1">H1</button>
+          <button class="tool-btn" data-cmd="formatBlock" data-val="h2" title="中標題 H2">H2</button>
+          <button class="tool-btn" data-cmd="formatBlock" data-val="h3" title="小標題 H3">H3</button>
+          <button class="tool-btn" data-cmd="formatBlock" data-val="p" title="一般內文">P</button>
+        </div>
+
+        <div class="tool-group">
+          <button class="tool-btn" data-cmd="bold" title="粗體 (Ctrl+B)"><b>B</b></button>
+          <button class="tool-btn" data-cmd="italic" title="斜體 (Ctrl+I)"><i>I</i></button>
+          <button class="tool-btn" data-cmd="underline" title="底線 (Ctrl+U)"><u>U</u></button>
+          <button class="tool-btn" data-cmd="strikeThrough" title="刪除線"><s>S</s></button>
+        </div>
+
+        <div class="tool-group">
+          <button class="tool-btn" data-cmd="insertUnorderedList" title="項目清單">• 清單</button>
+          <button class="tool-btn" data-cmd="insertOrderedList" title="編號清單">1. 編號</button>
+        </div>
+
+        <div class="tool-group">
+          <div class="callout-picker-anchor">
+            <button type="button" class="tool-btn" id="btn-insert-callout" title="插入多變體提示框（自訂底色與圖示）">✨ 插入提示框 ▾</button>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <button class="tool-btn" id="btn-insert-table" title="插入 3x3 表格">📊 插入表格</button>
+          <input type="file" id="image-upload-input" accept="image/*">
+          <button class="tool-btn" id="btn-upload-image" title="上傳本機圖片（自動轉 Base64 內嵌）">🖼️ 圖片</button>
+        </div>
+
+        <div class="tool-group" style="border-right: none;">
+          <button class="tool-btn" data-cmd="removeFormat" title="清除格式">🧹 清除格式</button>
+        </div>
+      </div>
+
+      <!-- Rich Text Area -->
+      <div class="editor-scroll-area">
+        <div id="rich-editor" contenteditable="true" spellcheck="false"></div>
+      </div>
+
+      <!-- Footer Info -->
+      <div class="editor-footer-bar">
+        <span>💡 支援 <b>Ctrl+S</b> 快速儲存、<b>Ctrl+V</b> 直接貼上截圖（自動 Canvas 壓縮轉 Base64 內嵌）。調整順序會自動重編 <code>X.Y.Z</code> 編號。</span>
+        <span id="save-status-text">就緒</span>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Callout Style Picker Popover (Insert New / Edit Existing Callout) -->
+  <div class="callout-popover" id="callout-popover" role="dialog" aria-label="提示框樣式選擇器">
+    <div class="co-pop-header">
+      <span id="co-pop-mode-title">✨ 插入提示框</span>
+      <button type="button" class="btn-icon" id="btn-close-co-pop" title="關閉">✕</button>
+    </div>
+    <div>
+      <div class="co-pop-section-label">選擇主題底色</div>
+      <div class="co-theme-grid" id="co-theme-grid"></div>
+    </div>
+    <div>
+      <div class="co-pop-section-label">選擇圖示</div>
+      <div class="co-icon-grid" id="co-icon-grid"></div>
+    </div>
+    <div class="co-pop-footer">
+      <span class="co-pop-theme-name" id="co-pop-theme-name">天空藍 · 資訊</span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn-icon" id="btn-delete-co" style="color:#e11d48; display:none;" title="刪除此提示框">🗑️ 刪除</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-insert-co" style="padding:5px 12px; font-size:0.78rem;">插入提示框</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Export Modal -->
+  <div class="modal-overlay" id="export-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>🚀 匯出廠商專用 HTML 檔案</span>
+        <button class="btn-icon" id="btn-close-export-modal" style="font-size: 1.2rem;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+          系統將執行<b>深度安全隔離過濾（Deep Filter）</b>：所有「未勾選」之章節與小節將徹底自程式碼剔除，且<b>完全移除「管理後台」入口按鈕與相關路由</b>，確保交付給外部廠商的是純淨唯讀版。
+        </p>
+        <div style="background: #f1f5f9; padding: 12px 16px; border-radius: var(--radius-sm); font-size: 0.85rem; line-height: 1.65;" id="export-summary-text">
+          計算中...
+        </div>
+        <div>
+          <label style="font-size: 0.85rem; font-weight: 700; color: var(--secondary); display: block; margin-bottom: 6px;">自訂匯出檔案名稱：</label>
+          <input type="text" id="export-filename" class="input-field" value="凱比教育手冊_合作廠商版.html">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btn-cancel-export">取消</button>
+        <button class="btn btn-export" id="btn-confirm-export">確認並下載單檔 HTML</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data and Logic Scripts -->
+  <script src="docs-data.js"></script>
+  <script src="index-template.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

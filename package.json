@@ -1,0 +1,16 @@
+{
+  "name": "kebbi-robot-manual",
+  "version": "1.0.0",
+  "description": "凱比機器人教育訓練手冊 - 互動首頁、階層閱讀與視覺化管理匯出器",
+  "scripts": {
+    "clean": "powershell -Command \"Remove-Item -Recurse -Force 'docs/.vitepress/dist' -ErrorAction SilentlyContinue\"",
+    "build": "node build-data.js",
+    "build:data": "node build-data.js",
+    "docs:dev": "node build-data.js && vitepress dev docs",
+    "docs:build": "npm run clean && node build-data.js && vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}

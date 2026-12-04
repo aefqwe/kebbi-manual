@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>凱比教育手冊 · 視覺化管理與權限匯出器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ff8a00;
+      --primary-hover: #e57c00;
+      --primary-light: #fff5e6;
+      --secondary: #1e293b;
+      --secondary-light: #334155;
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --border-color: #e2e8f0;
+      --border-focus: #ff8a00;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Action Bar */
+    .editor-navbar {
+      height: 60px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .editor-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--secondary);
+    }
+
+    .editor-badge {
+      font-size: 0.725rem;
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .navbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--secondary-light);
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      color: var(--secondary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(255, 138, 0, 0.35);
+    }
+
+    .btn-export {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border-color: #059669;
+    }
+
+    .btn-export:hover {
+      background: #059669;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Main Split Layout */
+    .editor-workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar: Hierarchy & Permission Tree */
+    .tree-sidebar {
+      width: 360px;
+      border-right: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .tree-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+    }
+
+    .tree-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tree-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+
+    .tree-counter {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .tree-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tree-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tree-chapter-card {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+
+    .tree-chapter-card:hover {
+      border-color: #cbd5e1;
+    }
+
+    .chapter-row {
+      display: flex;
+      align-items: center;
+      padding: 8px 10px;
+      background: #f8fafc;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .chapter-checkbox, .section-checkbox {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+
+    .chapter-name-input, .section-name-input {
+      flex: 1;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--secondary);
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 3px 6px;
+      border-radius: 4px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .chapter-name-input:focus, .section-name-input:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      opacity: 0.7;
+      transition: opacity 0.15s ease;
+    }
+
+    .tree-chapter-card:hover .item-actions,
+    .section-row:hover .item-actions {
+      opacity: 1;
+    }
+
+    .btn-icon {
+      padding: 4px 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-radius: 4px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-icon:hover {
+      background: #e2e8f0;
+      color: var(--secondary);
+    }
+
+    .section-list {
+      list-style: none;
+      padding: 4px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .section-row {
+      display: flex;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+
+    .section-row:hover {
+      background: #f1f5f9;
+    }
+
+    .section-row.active {
+      background: var(--primary-light);
+      border: 1px solid #ffd8a8;
+    }
+
+    .section-name-input {
+      font-weight: 500;
+      font-size: 0.825rem;
+      color: #334155;
+    }
+
+    .section-row.active .section-name-input {
+      color: var(--primary-hover);
+      font-weight: 700;
+    }
+
+    /* Right Editor Panel */
+    .content-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .editor-section-header {
+      padding: 16px 28px 12px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #ffffff;
+    }
+
+    .active-section-title-input {
+      flex: 1;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--secondary);
+      border: 1px solid transparent;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      outline: none;
+      font-family: inherit;
+    }
+
+    .active-section-title-input:focus {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+
+    /* WYSIWYG Toolbar */
+    .editor-toolbar {
+      padding: 8px 24px;
+      border-bottom: 1px solid var(--border-color);
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding-right: 8px;
+      margin-right: 6px;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    .tool-btn {
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--secondary-light);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tool-btn:hover {
+      background: #e2e8f0;
+      color: var(--secondary);
+    }
+
+    .tool-btn:active {
+      background: #cbd5e1;
+    }
+
+    /* Rich Text Area */
+    .editor-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 60px 80px;
+    }
+
+    #rich-editor {
+      min-height: 480px;
+      outline: none;
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: #334155;
+    }
+
+    #rich-editor:empty:before {
+      content: '點擊此處開始撰寫內文，或直接按 Ctrl+V 貼上截圖與表格...';
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    /* Rich Text Formats */
+    #rich-editor h1 { font-size: 1.8rem; font-weight: 800; margin: 28px 0 14px; color: var(--secondary); }
+    #rich-editor h2 { font-size: 1.45rem; font-weight: 700; margin: 24px 0 12px; color: var(--secondary); border-bottom: 2px solid #f1f5f9; padding-bottom: 6px; }
+    #rich-editor h3 { font-size: 1.2rem; font-weight: 700; margin: 20px 0 10px; color: var(--secondary-light); }
+    #rich-editor p { margin-bottom: 16px; text-align: justify; }
+    #rich-editor ul, #rich-editor ol { margin: 16px 0 20px 24px; }
+    #rich-editor li { margin-bottom: 6px; }
+    #rich-editor img { max-width: 100%; border-radius: 8px; box-shadow: var(--shadow-md); margin: 16px 0; }
+    #rich-editor table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    #rich-editor th { background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px 14px; font-weight: 700; }
+    #rich-editor td { border: 1px solid #e2e8f0; padding: 10px 14px; }
+    
+    .callout-box {
+      margin: 18px 0;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid #3b82f6;
+      background: #eff6ff;
+      color: #1e40af;
+    }
+    .callout-box.warning-box { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
+    .callout-box.tip-box { border-color: #10b981; background: #ecfdf5; color: #065f46; }
+
+    /* Footer Info Bar */
+    .editor-footer-bar {
+      height: 38px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-size: 0.775rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 540px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .modal-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border-color);
+      background: #f8fafc;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .input-field:focus { border-color: var(--primary); }
+
+    /* Hidden File Input */
+    #file-import-input, #image-upload-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Action Bar -->
+  <header class="editor-navbar">
+    <div class="editor-logo">
+      <span>🤖 凱比教育手冊</span>
+      <span class="editor-badge">視覺化管理與權限匯出器</span>
+    </div>
+    <div class="navbar-actions">
+      <a href="index.html" class="btn" title="返回閱讀端首頁">
+        <span>← 返回手冊閱讀</span>
+      </a>
+      <input type="file" id="file-import-input" accept=".json,.html">
+      <button class="btn" id="btn-import-file" title="匯入先前備份的 JSON 或匯出的 HTML 檔案">
+        <span>📁 匯入檔案</span>
+      </button>
+      <button class="btn" id="btn-backup-json" title="下載完整編輯狀態 JSON 備份">
+        <span>💾 備份 JSON</span>
+      </button>
+      <button class="btn" id="btn-preview-modal" title="預覽目前勾選授權章節的閱讀器外觀">
+        <span>👁️ 預覽授權版</span>
+      </button>
+      <button class="btn btn-export" id="btn-export-html" title="徹底剔除未勾選章節，打包為單一完全離線 HTML 檔案">
+        <span>🚀 匯出廠商專用 HTML</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Split Layout -->
+  <div class="editor-workspace">
+    
+    <!-- Left Tree Sidebar: Hierarchy & Checkbox Permission -->
+    <aside class="tree-sidebar">
+      <div class="tree-header">
+        <div class="tree-title-group">
+          <span class="tree-title">手冊目錄與授權</span>
+          <span class="tree-counter" id="selection-counter">(已選 0/0 節)</span>
+        </div>
+        <div class="tree-controls">
+          <button class="btn-icon" id="btn-toggle-all-check" title="全選 / 全部取消">☑️ 全選</button>
+          <button class="btn-icon" id="btn-add-chapter" title="新增大章節">➕ 章節</button>
+        </div>
+      </div>
+
+      <div class="tree-container" id="tree-container">
+        <!-- Chapters and Sections with Checkboxes dynamically injected here -->
+      </div>
+    </aside>
+
+    <!-- Right Rich Text WYSIWYG Editor -->
+    <main class="content-panel">
+      
+      <!-- Section Title Edit -->
+      <div class="editor-section-header">
+        <input type="text" class="active-section-title-input" id="active-sec-title" placeholder="請先在左側選擇一個小節...">
+        <button class="btn btn-primary" id="btn-save-current" style="padding: 6px 14px;">✓ 儲存段落</button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="editor-toolbar">
+        <div class="tool-group">
+          <button class="tool-btn" data-cmd="formatBlock" data-val="h1" title="大標題 H1">H1</button>
+          <button class="tool-btn" data-cmd="formatBlock" data-val="h2" title="中標題 H2">H2</button>
+          <button class="tool-btn" data-cmd="formatBlock" data-val="h3" title="小標題 H3">H3</button>
+          <button class="tool-btn" data-cmd="formatBlock" data-val="p" title="一般內文">P</button>
+        </div>
+
+        <div class="tool-group">
+          <button class="tool-btn" data-cmd="bold" title="粗體 (Ctrl+B)"><b>B</b></button>
+          <button class="tool-btn" data-cmd="italic" title="斜體 (Ctrl+I)"><i>I</i></button>
+          <button class="tool-btn" data-cmd="underline" title="底線 (Ctrl+U)"><u>U</u></button>
+          <button class="tool-btn" data-cmd="strikeThrough" title="刪除線"><s>S</s></button>
+        </div>
+
+        <div class="tool-group">
+          <button class="tool-btn" data-cmd="insertUnorderedList" title="項目清單">• 清單</button>
+          <button class="tool-btn" data-cmd="insertOrderedList" title="編號清單">1. 編號</button>
+        </div>
+
+        <div class="tool-group">
+          <button class="tool-btn" id="btn-insert-info" title="插入藍色提示框">ℹ️ 提示</button>
+          <button class="tool-btn" id="btn-insert-warning" title="插入黃色注意框">⚠️ 注意</button>
+          <button class="tool-btn" id="btn-insert-tip" title="插入綠色技巧框">💡 技巧</button>
+        </div>
+
+        <div class="tool-group">
+          <button class="tool-btn" id="btn-insert-table" title="插入 3x3 表格">📊 插入表格</button>
+          <input type="file" id="image-upload-input" accept="image/*">
+          <button class="tool-btn" id="btn-upload-image" title="上傳本機圖片（自動轉 Base64 內嵌）">🖼️ 圖片</button>
+        </div>
+
+        <div class="tool-group" style="border-right: none;">
+          <button class="tool-btn" data-cmd="removeFormat" title="清除格式">🧹 清除格式</button>
+        </div>
+      </div>
+
+      <!-- Rich Text Area -->
+      <div class="editor-scroll-area">
+        <div id="rich-editor" contenteditable="true" spellcheck="false"></div>
+      </div>
+
+      <!-- Footer Info -->
+      <div class="editor-footer-bar">
+        <span>💡 支援直接按下 <b>Ctrl+V</b> 貼上螢幕截圖，系統會自動使用 Canvas 壓縮並轉為 Base64 內嵌，單檔匯出絕不破圖。</span>
+        <span id="save-status-text">就緒</span>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Export Modal -->
+  <div class="modal-overlay" id="export-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>🚀 匯出廠商專用 HTML 檔案</span>
+        <button class="btn-icon" id="btn-close-export-modal" style="font-size: 1.2rem;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; color: var(--text-muted);">
+          系統將執行<b>深度安全隔離過濾（Deep Filter）</b>：所有「未勾選」之章節與小節將在打包前徹底剔除，絕不出現在 HTML、JS 變數或註解中。
+        </p>
+        <div style="background: #f1f5f9; padding: 12px 16px; border-radius: var(--radius-sm); font-size: 0.85rem;" id="export-summary-text">
+          即將匯出：4 個章節，14 個小節
+        </div>
+        <div>
+          <label style="font-size: 0.85rem; font-weight: 700; color: var(--secondary); display: block; margin-bottom: 6px;">自訂匯出檔案名稱：</label>
+          <input type="text" id="export-filename" class="input-field" value="凱比教育手冊_合作廠商版.html">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btn-cancel-export">取消</button>
+        <button class="btn btn-export" id="btn-confirm-export">確認並下載單檔 HTML</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data and Logic Scripts -->
+  <script src="docs-data.js"></script>
+  <script src="index-template.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

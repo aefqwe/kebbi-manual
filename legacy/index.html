@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>凱比機器人教育訓練手冊</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 全域頂部導覽列 -->
+    <header class="main-header">
+        <div class="header-container">
+            <div class="brand" id="brand-logo">
+                <span class="logo-icon">🤖</span>
+                <h1>凱比機器人教育訓練手冊</h1>
+            </div>
+            <nav class="header-nav">
+                <button id="btn-go-home" class="nav-button home-button">
+                    <span class="icon">🏠</span> 回首頁
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主容器 -->
+    <main class="app-container">
+        
+        <!-- 1. 首頁視圖 (Home View) -->
+        <section id="home-view" class="view-section">
+            <div class="welcome-banner">
+                <h2>歡迎使用凱比機器人教育訓練手冊</h2>
+                <p>本手冊提供最完整、最詳細的凱比機器人（Kebbi Air）操作指南與 Roflow 專案設計說明，協助照護人員與設計者快速上手。</p>
+            </div>
+
+            <!-- 3D 建模主頁接口 -->
+            <div class="model-showcase-container">
+                <div class="showcase-header">
+                    <h3>凱比互動視窗 (3D Model Interface)</h3>
+                    <p class="sub-text">此區塊為 3D 建模或動畫展示預留接口</p>
+                </div>
+                <div id="kebbi-model-home" class="model-placeholder">
+                    <div class="model-visual-demo">
+                        <div class="robot-face">👀</div>
+                        <div class="robot-body">KEBBI 3D MODEL</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chapter-navigation">
+                <h3 class="section-title">導覽章節</h3>
+                <!-- 章節卡片網格，將由 JS 動態生成 -->
+                <div id="chapter-grid" class="chapter-grid"></div>
+            </div>
+        </section>
+
+        <!-- 2. 閱讀頁視圖 (Reader View) -->
+        <section id="reader-view" class="view-section hide">
+            <!-- 行動裝置側邊欄切換鈕 -->
+            <button id="btn-toggle-sidebar" class="mobile-sidebar-toggle" aria-label="切換選單">
+                <span class="toggle-icon">☰</span> 選單
+            </button>
+
+            <div class="reader-layout">
+                <!-- 左側固定式導覽側邊欄 -->
+                <aside id="sidebar" class="sidebar">
+                    <div class="sidebar-header">
+                        <h3>手冊目錄</h3>
+                    </div>
+                    <nav id="sidebar-menu" class="sidebar-menu">
+                        <!-- 目錄節點將由 JS 動態生成 -->
+                    </nav>
+                </aside>
+
+                <!-- 右側主要內容區 -->
+                <article class="content-area">
+                    <div class="content-wrapper">
+                        <!-- 內頁建模接口與動作狀態顯示區 -->
+                        <div class="section-meta-bar">
+                            <div class="breadcrumbs" id="breadcrumbs">
+                                首頁 &gt; 第一章 認識凱比 &gt; 1.1 凱比在日照中心的角色
+                            </div>
+                            <!-- 建模動作接口，data-pose 會由 JS 動態更新 -->
+                            <div id="kebbi-pose-display" class="kebbi-model-action" data-pose="wave">
+                                <span class="pose-badge">機器人動作指令: <span id="pose-name">wave</span></span>
+                            </div>
+                        </div>
+
+                        <!-- 實際手冊內容渲染區 -->
+                        <div id="section-body" class="section-body">
+                            <!-- 由 JS 動態生成內容，包括標題、段落、清單、表格 -->
+                        </div>
+
+                        <!-- 頁面切換控制鈕 -->
+                        <div class="pagination-footer">
+                            <button id="btn-prev-section" class="btn-pagination">
+                                <span class="arrow">❮</span> 上一節
+                            </button>
+                            <button id="btn-next-section" class="btn-pagination">
+                                下一節 <span class="arrow">❯</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 全域頁尾 -->
+    <footer class="main-footer">
+        <p>&copy; 2026 凱比機器人教育訓練手冊. All Rights Reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
